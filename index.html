@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minecraft 1.7 / 1.16 Sensitivity Converter</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f1;
+      --panel: #ffffff;
+      --panel-2: #edf3ef;
+      --ink: #1e2523;
+      --muted: #5d6863;
+      --line: #cdd7d0;
+      --green: #2f7d4d;
+      --green-deep: #205d39;
+      --redstone: #b64535;
+      --lapis: #3e63a8;
+      --gold: #b5842b;
+      --shadow: 0 18px 45px rgba(25, 42, 32, 0.12);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(47, 125, 77, 0.08), transparent 280px),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .pixel-strip {
+      height: 10px;
+      background:
+        linear-gradient(90deg, var(--green) 0 18%, var(--lapis) 18% 36%, var(--gold) 36% 54%, var(--redstone) 54% 72%, #51625a 72% 100%);
+      image-rendering: pixelated;
+    }
+
+    .shell {
+      width: min(1180px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 28px 0 42px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 2.4vw, 2.7rem);
+      letter-spacing: 0;
+      line-height: 1.05;
+    }
+
+    .subtitle {
+      margin: 9px 0 0;
+      max-width: 780px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .status-pill {
+      justify-self: end;
+      border: 1px solid rgba(47, 125, 77, 0.28);
+      background: #f8fbf8;
+      color: var(--green-deep);
+      padding: 9px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(330px, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .tool {
+      padding: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    label {
+      color: #313b37;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 43px;
+      border: 1px solid #bbc8c0;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      padding: 9px 11px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(47, 125, 77, 0.16);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid #bbc8c0;
+      border-radius: 6px;
+      overflow: hidden;
+      min-height: 43px;
+    }
+
+    .segmented button {
+      border: 0;
+      background: #fff;
+      color: #33413b;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .segmented button + button {
+      border-left: 1px solid #bbc8c0;
+    }
+
+    .segmented button.active {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .inline-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .advanced {
+      margin-top: 16px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+
+    .toggle-line {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .toggle-line button {
+      border: 1px solid #b7c6bd;
+      border-radius: 6px;
+      background: #f7faf8;
+      color: #27322d;
+      cursor: pointer;
+      min-height: 36px;
+      padding: 7px 12px;
+      font-weight: 700;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .results {
+      display: grid;
+      gap: 14px;
+    }
+
+    .result-band {
+      padding: 18px;
+      background:
+        linear-gradient(135deg, rgba(47, 125, 77, 0.12), rgba(62, 99, 168, 0.08)),
+        var(--panel);
+      border-bottom: 1px solid var(--line);
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .result-label {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .big-number {
+      margin: 0;
+      font-size: clamp(2.1rem, 4vw, 3.8rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+      font-weight: 850;
+      color: #17241d;
+      overflow-wrap: anywhere;
+    }
+
+    .result-body {
+      padding: 0 18px 18px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      background: #fbfcfb;
+      border-radius: 6px;
+      padding: 12px;
+      min-height: 78px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 1.05rem;
+      overflow-wrap: anywhere;
+    }
+
+    .notice {
+      margin-top: 14px;
+      border-left: 4px solid var(--gold);
+      background: #fff9ec;
+      padding: 11px 12px;
+      color: #4f3d1f;
+      line-height: 1.45;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.9rem;
+    }
+
+    .chart-wrap {
+      padding: 14px 18px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    canvas {
+      width: 100%;
+      height: 210px;
+      display: block;
+      border: 1px solid #c8d4cb;
+      border-radius: 6px;
+      background: #f7faf8;
+    }
+
+    .notes {
+      grid-column: 1 / -1;
+      padding: 18px;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .note {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 13px;
+      background: #fbfcfb;
+      line-height: 1.48;
+    }
+
+    .note h3 {
+      margin: 0 0 7px;
+      font-size: 0.95rem;
+    }
+
+    .note p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    code {
+      background: #edf2ee;
+      border: 1px solid #d4ddd7;
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+      font-size: 0.9em;
+    }
+
+    .formula {
+      margin-top: 14px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel-2);
+      line-height: 1.55;
+      color: #2d3833;
+      overflow-wrap: anywhere;
+    }
+
+    .source-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.9rem;
+    }
+
+    .error {
+      color: var(--redstone);
+      font-weight: 800;
+    }
+
+    @media (max-width: 880px) {
+      header,
+      main,
+      .notes-grid,
+      .grid,
+      .inline-row {
+        grid-template-columns: 1fr;
+      }
+
+      .status-pill {
+        justify-self: start;
+      }
+
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="pixel-strip" aria-hidden="true"></div>
+  <div class="shell">
+    <header>
+      <div>
+        <h1>Minecraft sensitivity converter</h1>
+        <p class="subtitle">A source-code-based 1.7 and 1.16 calculator for matching the actual vanilla rotation gain behind the menu percentage.</p>
+      </div>
+      <div class="status-pill" id="verdictPill">Vanilla math: same curve</div>
+    </header>
+
+    <main>
+      <section class="tool" aria-labelledby="calculatorTitle">
+        <h2 class="section-title" id="calculatorTitle">Calculator</h2>
+
+        <div class="grid">
+          <div class="field">
+            <label for="sourceVersion">From version</label>
+            <select id="sourceVersion">
+              <option value="1.7">Minecraft 1.7</option>
+              <option value="1.16">Minecraft 1.16</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Input type</label>
+            <div class="segmented" role="group" aria-label="Input type">
+              <button type="button" class="active" data-input-mode="percent">Menu %</button>
+              <button type="button" data-input-mode="stored">options.txt</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="sourceSensitivity" id="sourceSensitivityLabel">Source sensitivity shown in menu</label>
+            <input id="sourceSensitivity" type="number" inputmode="decimal" min="0" max="200" step="0.01" value="40">
+            <div class="hint" id="sourceSensitivityHint">Use the number before the percent sign. Example: 40 for 40%.</div>
+          </div>
+
+          <div class="field">
+            <label for="dpi">Mouse DPI for cm/360</label>
+            <input id="dpi" type="number" inputmode="decimal" min="1" step="1" value="800">
+            <div class="hint">Optional. Leave at your mouse DPI to estimate distance per 360.</div>
+          </div>
+        </div>
+
+        <div class="advanced">
+          <div class="toggle-line">
+            <div>
+              <strong>Backend calibration</strong>
+              <div class="hint">Keep both at 1.0 for pure vanilla source math.</div>
+            </div>
+            <button type="button" id="resetCalibration">Reset</button>
+          </div>
+
+          <div class="inline-row">
+            <div class="field">
+              <label for="sourceBackend">Source mouse-delta multiplier</label>
+              <input id="sourceBackend" type="number" inputmode="decimal" min="0.000001" step="0.0001" value="1">
+            </div>
+            <div class="field">
+              <label for="targetBackend">Target mouse-delta multiplier</label>
+              <input id="targetBackend" type="number" inputmode="decimal" min="0.000001" step="0.0001" value="1">
+            </div>
+          </div>
+          <div class="hint" style="margin-top: 8px;">Use these only if you measured a raw-input, OS-pointer, or LWJGL/GLFW delta difference. The source trees do not contain a fixed universal value for that.</div>
+        </div>
+      </section>
+
+      <section class="results" aria-labelledby="resultTitle">
+        <div class="result-band">
+          <p class="result-label" id="resultTitle">Equivalent target sensitivity</p>
+          <p class="big-number" id="targetPercent">40%</p>
+        </div>
+        <div class="result-body">
+          <div class="metric-grid">
+            <div class="metric">
+              <span>Target version</span>
+              <strong id="targetVersion">Minecraft 1.16</strong>
+            </div>
+            <div class="metric">
+              <span>Target options.txt</span>
+              <strong id="targetStored">0.2000000000</strong>
+            </div>
+            <div class="metric">
+              <span>Rotation gain</span>
+              <strong id="gain">0.0393216 deg/count</strong>
+            </div>
+            <div class="metric">
+              <span>Estimated cm/360</span>
+              <strong id="cm360">29.07 cm</strong>
+            </div>
+          </div>
+          <div class="notice" id="notice">Both source trees use the same vanilla sensitivity curve, so equal menu percentages are equal when the mouse delta entering Minecraft is equal.</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="curveCanvas" width="720" height="320" aria-label="Sensitivity curve chart"></canvas>
+          <div class="hint" style="margin-top: 8px;">Curve: menu percent to vanilla degrees per mouse input count.</div>
+        </div>
+      </section>
+
+      <section class="notes" aria-labelledby="deepDiveTitle">
+        <h2 class="section-title" id="deepDiveTitle">Source deep dive</h2>
+        <div class="notes-grid">
+          <div class="note">
+            <h3>1.7 slider and storage</h3>
+            <p><code>GameOption.SENSITIVITY</code> is a 0.0 to 1.0 slider. The menu prints <code>(int)(value * 200)</code>, and <code>options.txt</code> saves it as <code>mouseSensitivity</code>.</p>
+          </div>
+          <div class="note">
+            <h3>1.7 in-game rotation</h3>
+            <p><code>GameRenderer</code> computes <code>f = sensitivity * 0.6F + 0.2F</code>, then <code>f * f * f * 8.0F</code>. <code>Entity.increaseTransforms</code> applies the final <code>0.15</code> rotation scale.</p>
+          </div>
+          <div class="note">
+            <h3>1.16 in-game rotation</h3>
+            <p><code>Option.SENSITIVITY</code> also displays <code>(int)(value * 200)</code>. <code>MouseHandler.turnPlayer</code> uses the same cubic gain and <code>Entity.turn</code> applies the same <code>0.15</code> scale.</p>
+          </div>
+        </div>
+
+        <div class="formula">
+          <strong>Core formula:</strong>
+          menu percent <code>P</code> becomes stored value <code>s = P / 200</code>. Vanilla degrees per mouse input count are
+          <code>gain(s) = 1.2 * (0.6 * s + 0.2)^3</code>.
+          Conversion solves
+          <code>targetBackend * gain(targetS) = sourceBackend * gain(sourceS)</code>.
+        </div>
+
+        <ul class="source-list">
+          <li>1.7 evidence: <code>net/minecraft/client/option/GameOptions.java</code>, <code>net/minecraft/client/render/GameRenderer.java</code>, <code>net/minecraft/entity/Entity.java</code>.</li>
+          <li>1.16 evidence: <code>net/minecraft/client/Option.java</code>, <code>net/minecraft/client/Options.java</code>, <code>net/minecraft/client/MouseHandler.java</code>, <code>net/minecraft/world/entity/Entity.java</code>.</li>
+          <li>Important practical difference: 1.16 has <code>rawMouseInput</code> and GLFW cursor deltas. 1.7 uses LWJGL <code>Mouse.getDX()</code>. That can change real-world feel, but it is not a sensitivity-curve conversion that can be inferred from the percent alone.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const els = {
+      sourceVersion: document.getElementById("sourceVersion"),
+      sourceSensitivity: document.getElementById("sourceSensitivity"),
+      sourceSensitivityLabel: document.getElementById("sourceSensitivityLabel"),
+      sourceSensitivityHint: document.getElementById("sourceSensitivityHint"),
+      dpi: document.getElementById("dpi"),
+      sourceBackend: document.getElementById("sourceBackend"),
+      targetBackend: document.getElementById("targetBackend"),
+      resetCalibration: document.getElementById("resetCalibration"),
+      targetPercent: document.getElementById("targetPercent"),
+      targetVersion: document.getElementById("targetVersion"),
+      targetStored: document.getElementById("targetStored"),
+      gain: document.getElementById("gain"),
+      cm360: document.getElementById("cm360"),
+      notice: document.getElementById("notice"),
+      verdictPill: document.getElementById("verdictPill"),
+      canvas: document.getElementById("curveCanvas")
+    };
+
+    let inputMode = "percent";
+
+    const FLOAT_06 = Math.fround(0.6);
+    const FLOAT_02 = Math.fround(0.2);
+    const FLOAT_08 = Math.fround(8.0);
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function parsePositive(input, fallback) {
+      const value = Number(input.value);
+      return Number.isFinite(value) && value > 0 ? value : fallback;
+    }
+
+    function parseSensitivityInput() {
+      const raw = Number(els.sourceSensitivity.value);
+      if (!Number.isFinite(raw)) {
+        return { ok: false, message: "Enter a numeric source sensitivity." };
+      }
+
+      if (inputMode === "percent") {
+        return {
+          ok: true,
+          original: raw,
+          stored: clamp(raw / 200, 0, 1),
+          clamped: raw < 0 || raw > 200
+        };
+      }
+
+      return {
+        ok: true,
+        original: raw,
+        stored: clamp(raw, 0, 1),
+        clamped: raw < 0 || raw > 1
+      };
+    }
+
+    function gain17(stored) {
+      const s = Math.fround(stored);
+      const f = Math.fround(Math.fround(s * FLOAT_06) + FLOAT_02);
+      const cubic = Math.fround(Math.fround(Math.fround(f * f) * f) * FLOAT_08);
+      return cubic * 0.15;
+    }
+
+    function gain116(stored) {
+      const f = stored * FLOAT_06 + FLOAT_02;
+      return f * f * f * 8.0 * 0.15;
+    }
+
+    function gainFor(version, stored) {
+      return version === "1.7" ? gain17(stored) : gain116(stored);
+    }
+
+    function invertGain(version, desiredGain) {
+      if (version === "1.7") {
+        return invertGainBinary(version, desiredGain);
+      }
+
+      const root = Math.cbrt(desiredGain / 1.2);
+      return (root - FLOAT_02) / FLOAT_06;
+    }
+
+    function invertGainBinary(version, desiredGain) {
+      let lo = 0;
+      let hi = 1;
+      for (let i = 0; i < 80; i++) {
+        const mid = (lo + hi) / 2;
+        if (gainFor(version, mid) < desiredGain) {
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+      return (lo + hi) / 2;
+    }
+
+    function formatPercent(value) {
+      if (!Number.isFinite(value)) return "Invalid";
+      const fixed = Math.abs(value - Math.round(value)) < 0.00005 ? value.toFixed(0) : value.toFixed(4);
+      return `${fixed}%`;
+    }
+
+    function formatStored(value) {
+      return value.toFixed(10).replace(/0+$/, "").replace(/\.$/, ".0");
+    }
+
+    function formatGain(value) {
+      return `${value.toFixed(9).replace(/0+$/, "").replace(/\.$/, ".0")} deg/count`;
+    }
+
+    function formatCm360(gain, dpi) {
+      if (!Number.isFinite(gain) || gain <= 0 || !Number.isFinite(dpi) || dpi <= 0) {
+        return "Unavailable";
+      }
+      const counts = 360 / gain;
+      const inches = counts / dpi;
+      return `${(inches * 2.54).toFixed(2)} cm`;
+    }
+
+    function targetVersion() {
+      return els.sourceVersion.value === "1.7" ? "1.16" : "1.7";
+    }
+
+    function updateInputMode(mode) {
+      inputMode = mode;
+      document.querySelectorAll("[data-input-mode]").forEach(button => {
+        button.classList.toggle("active", button.dataset.inputMode === mode);
+      });
+
+      if (mode === "percent") {
+        els.sourceSensitivityLabel.textContent = "Source sensitivity shown in menu";
+        els.sourceSensitivityHint.textContent = "Use the number before the percent sign. Example: 40 for 40%.";
+        els.sourceSensitivity.min = "0";
+        els.sourceSensitivity.max = "200";
+        els.sourceSensitivity.step = "0.01";
+      } else {
+        els.sourceSensitivityLabel.textContent = "Source mouseSensitivity value";
+        els.sourceSensitivityHint.textContent = "Use the raw value from options.txt. Example: 0.2 for 40%.";
+        els.sourceSensitivity.min = "0";
+        els.sourceSensitivity.max = "1";
+        els.sourceSensitivity.step = "0.000001";
+      }
+
+      calculate();
+    }
+
+    function calculate() {
+      const parsed = parseSensitivityInput();
+      const source = els.sourceVersion.value;
+      const target = targetVersion();
+      const sourceBackend = parsePositive(els.sourceBackend, 1);
+      const targetBackend = parsePositive(els.targetBackend, 1);
+      const dpi = parsePositive(els.dpi, 0);
+
+      els.targetVersion.textContent = `Minecraft ${target}`;
+
+      if (!parsed.ok) {
+        els.targetPercent.innerHTML = `<span class="error">Invalid</span>`;
+        els.targetStored.textContent = "Unavailable";
+        els.gain.textContent = "Unavailable";
+        els.cm360.textContent = "Unavailable";
+        els.notice.textContent = parsed.message;
+        drawCurve(null);
+        return;
+      }
+
+      const sourceStored = parsed.stored;
+      const sourceGain = gainFor(source, sourceStored);
+      const desiredTargetVanillaGain = sourceGain * sourceBackend / targetBackend;
+      const targetMin = gainFor(target, 0);
+      const targetMax = gainFor(target, 1);
+      const unclampedTargetStored = invertGain(target, desiredTargetVanillaGain);
+      const targetStored = clamp(unclampedTargetStored, 0, 1);
+      const targetPercent = targetStored * 200;
+      const effectiveTargetGain = gainFor(target, targetStored) * targetBackend;
+      const exactIdentity = sourceBackend === 1 && targetBackend === 1;
+
+      els.targetPercent.textContent = formatPercent(targetPercent);
+      els.targetStored.textContent = formatStored(targetStored);
+      els.gain.textContent = formatGain(effectiveTargetGain);
+      els.cm360.textContent = formatCm360(effectiveTargetGain, dpi);
+
+      const messages = [];
+      if (parsed.clamped) {
+        messages.push("Input was clamped to Minecraft's valid sensitivity range.");
+      }
+
+      if (desiredTargetVanillaGain < targetMin || desiredTargetVanillaGain > targetMax) {
+        messages.push("The calibrated target is outside the target version's 0% to 200% menu range, so the displayed result is clamped.");
+      }
+
+      if (exactIdentity) {
+        const tinyDiff = Math.abs(targetPercent - sourceStored * 200);
+        if (tinyDiff < 0.0001) {
+          messages.push("Both source trees use the same vanilla curve, so this converts to the same menu percentage.");
+        } else {
+          messages.push("The only source-math difference here is tiny float versus double precision noise.");
+        }
+      } else {
+        messages.push("Backend calibration is active, so the result is matching calibrated rotation gain rather than the vanilla curve alone.");
+      }
+
+      els.notice.textContent = messages.join(" ");
+      els.verdictPill.textContent = exactIdentity ? "Vanilla math: same curve" : "Calibration active";
+
+      drawCurve({
+        source,
+        target,
+        sourceStored,
+        targetStored,
+        sourceGain: sourceGain * sourceBackend,
+        targetGain: effectiveTargetGain
+      });
+    }
+
+    function drawCurve(points) {
+      const canvas = els.canvas;
+      const ctx = canvas.getContext("2d");
+      const width = canvas.width;
+      const height = canvas.height;
+      const pad = 44;
+      const maxGain = gain116(1);
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#f7faf8";
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = "#d8e1da";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad + (height - pad * 2) * i / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad, y);
+        ctx.lineTo(width - pad, y);
+        ctx.stroke();
+      }
+
+      for (let i = 0; i <= 4; i++) {
+        const x = pad + (width - pad * 2) * i / 4;
+        ctx.beginPath();
+        ctx.moveTo(x, pad);
+        ctx.lineTo(x, height - pad);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#2f7d4d";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let p = 0; p <= 200; p++) {
+        const stored = p / 200;
+        const x = pad + (width - pad * 2) * (p / 200);
+        const y = height - pad - (height - pad * 2) * (gain116(stored) / maxGain);
+        if (p === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = "#5d6863";
+      ctx.font = "15px Inter, system-ui, sans-serif";
+      ctx.fillText("0%", pad - 7, height - 16);
+      ctx.fillText("200%", width - pad - 28, height - 16);
+      ctx.fillText("gain", 12, pad - 14);
+
+      if (!points) return;
+
+      function marker(stored, gain, color, label, above) {
+        const x = pad + (width - pad * 2) * stored;
+        const y = height - pad - (height - pad * 2) * (gain / maxGain);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.font = "700 14px Inter, system-ui, sans-serif";
+        const textY = above ? y - 12 : y + 23;
+        ctx.fillText(label, clamp(x - 36, pad, width - pad - 72), clamp(textY, pad + 12, height - pad - 10));
+      }
+
+      marker(points.sourceStored, points.sourceGain, "#3e63a8", `source ${Math.round(points.sourceStored * 20000) / 100}%`, true);
+      marker(points.targetStored, points.targetGain, "#b64535", `target ${Math.round(points.targetStored * 20000) / 100}%`, false);
+    }
+
+    document.querySelectorAll("[data-input-mode]").forEach(button => {
+      button.addEventListener("click", () => updateInputMode(button.dataset.inputMode));
+    });
+
+    [
+      els.sourceVersion,
+      els.sourceSensitivity,
+      els.dpi,
+      els.sourceBackend,
+      els.targetBackend
+    ].forEach(el => el.addEventListener("input", calculate));
+
+    els.resetCalibration.addEventListener("click", () => {
+      els.sourceBackend.value = "1";
+      els.targetBackend.value = "1";
+      calculate();
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
